@@ -16,6 +16,38 @@ const PUBLIC_DIR = path.join(ROOT, "public");
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, "data");
 const PORT = parseInt(process.env.PORT || "3000", 10);
 
+// ---------- Loader .env (zero-dependency) ----------
+function loadEnv() {
+  const file = path.join(ROOT, ".env");
+  let raw = "";
+  try { raw = fs.readFileSync(file, "utf8"); } catch (e) { return; }
+  for (const line of raw.split("\n")) {
+    const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+    if (!m) continue;
+    if (process.env[m[1]] === undefined) process.env[m[1]] = m[2];
+  }
+}
+loadEnv();
+const ASSET_VERSION = process.env.ASSET_VERSION || "1";
+const GA_MEASUREMENT_ID = process.env.GA_MEASUREMENT_ID || "";
+
+// CSP hash untuk inline script Google tag (tanpa 'unsafe-inline').
+// Hash dihitung dari konten persis yang disajikan (placeholder sudah disubstitusi).
+let GA_CSP_HASH = "";
+if (GA_MEASUREMENT_ID) {
+  try {
+    const htmlFile = fs.readFileSync(path.join(PUBLIC_DIR, "index.html"), "utf8");
+    const m = htmlFile.match(/<script>\s*window\.dataLayer[\s\S]*?<\/script>/);
+    if (m) {
+      const body = m[0]
+        .replace(/^<script>/, "")
+        .replace(/<\/script>$/, "")
+        .replace(/{{GA_MEASUREMENT_ID}}/g, GA_MEASUREMENT_ID);
+      GA_CSP_HASH = " 'sha256-" + crypto.createHash("sha256").update(body).digest("base64") + "'";
+    }
+  } catch (e) { /* abaikan */ }
+}
+
 const MIME = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -244,17 +276,32 @@ const server = http.createServer(async (req, res) => {
     if (ext === ".html") {
       headers["Content-Security-Policy"] =
         "default-src 'self'; " +
-        "script-src 'self'; " +
+        "script-src 'self' https://www.googletagmanager.com" + GA_CSP_HASH + "; " +
         "style-src 'self' https://fonts.googleapis.com; " +
         "font-src 'self' https://fonts.gstatic.com; " +
-        "img-src 'self' data:; " +
-        "connect-src 'self'; " +
+        "img-src 'self' data: https://www.google-analytics.com; " +
+        "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com; " +
         "base-uri 'none'; " +
         "form-action 'none'; " +
         "frame-ancestors 'none'";
     }
     res.writeHead(200, headers);
-    res.end(data);
+    if (ext === ".html" || ext === ".js") {
+      let body = data
+        .toString("utf8")
+        .replace(/{{ASSET_VERSION}}/g, ASSET_VERSION)
+        .replace(/{{GA_MEASUREMENT_ID}}/g, GA_MEASUREMENT_ID);
+      // Tanpa ID GA → buang blok Google tag agar tidak ada request eksternal
+      if (!GA_MEASUREMENT_ID && ext === ".html") {
+        body = body.replace(
+          /\s*<!-- Google tag \(gtag\.js\) -->[\s\S]*?<\/script>\s*<script>[\s\S]*?<\/script>/,
+          ""
+        );
+      }
+      res.end(body);
+    } else {
+      res.end(data);
+    }
   });
 });
 

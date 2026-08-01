@@ -27,3 +27,4 @@ test_screenshots/
 
 # Logs
 *.log
+.env

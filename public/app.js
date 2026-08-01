@@ -49,6 +49,24 @@ const KEY_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 /* ---------- utilitas ---------- */
 function cellKey(r, c) { return r + "," + c; }
+// Nomor sel: tangani dua format numbers dari server.
+//  - 2D array int  : [[0,1,0,...], ...] (format baru)
+//  - baris string   : ["1 2        ", " 10         "] (format lama, ruang-padded)
+// Tokenisasi via matchAll agar angka 2 digit (mis. 10) tetap utuh di satu sel.
+function cellNumber(numbers, r, c) {
+  if (!numbers) return 0;
+  const row = numbers[r];
+  if (row === undefined || row === null) return 0;
+  if (Array.isArray(row)) return Number(row[c]) || 0;
+  if (typeof row === "string") {
+    let n = 0;
+    for (const m of row.matchAll(/\d+/g)) {
+      if (m.index === c) { n = parseInt(m[0], 10); break; }
+    }
+    return n;
+  }
+  return Number(row) || 0;
+}
 function fmtDate(d) {
   return d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 }
@@ -68,6 +86,10 @@ function showBanner(msg) {
   b.classList.remove("hidden");
 }
 function hideBanner() { $("statusBanner").classList.add("hidden"); }
+// Event analytics (no-op jika analytics.js tidak aktif / ID kosong)
+function track(name, params) {
+  if (typeof window.trackEvent === "function") window.trackEvent(name, params);
+}
 
 /* ---------- lookup kata ---------- */
 function wordsAt(r, c) {
@@ -103,8 +125,7 @@ function renderBoard() {
       cell.dataset.r = r;
       cell.dataset.c = c;
       if (!isBlack) {
-        const rowNum = state.puz.numbers;
-        const n = Array.isArray(rowNum) ? (rowNum[r] && rowNum[r][c] ? rowNum[r][c] : 0) : Number(rowNum[r][c]) || 0;
+        const n = cellNumber(state.puz.numbers, r, c);
         if (n > 0) {
           const span = document.createElement("span");
           span.className = "cnum";
@@ -397,6 +418,7 @@ async function doCheck() {
     refreshCellClasses();
     updateClueCorrectMarks();
     updateProgress();
+    track("check_result", { correct: res.correct, total: res.total });
     if (res.solved && !state.solved) {
       state.solved = true;
       celebrate();
@@ -517,6 +539,7 @@ function closeModal() { $("modal").classList.add("hidden"); }
 
 /* ---------- selebrasi ---------- */
 function celebrate() {
+  track("puzzle_solved", { date: state.puz.date });
   const box = $("celebrate");
   const texts = [
     "Semua kata terjawab. Mantap jiwa!",
@@ -568,6 +591,7 @@ async function loadPuzzle(date) {
     updateProgress();
     updateDirLabel();
     refreshCellClasses();
+    track("puzzle_load", { date: puz.date, words: puz.words.length });
     // status info
     try {
       const info = await fetch("/api/info").then((r) => r.json());

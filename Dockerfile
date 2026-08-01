@@ -11,6 +11,11 @@ ENV NODE_ENV=production \
     TZ=Asia/Jakarta \
     DATA_DIR=/app/data
 
+# Versi aset frontend (cache-busting CSS/JS).
+# Nilai diisi docker compose dari .env proyek (default 1).
+ARG ASSET_VERSION=1
+ENV ASSET_VERSION=${ASSET_VERSION}
+
 WORKDIR /app
 
 # Server + engine + bank soal

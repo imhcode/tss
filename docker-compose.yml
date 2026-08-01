@@ -1,12 +1,16 @@
 services:
   tekateki:
-    build: .
+    build:
+      context: .
+      args:
+        ASSET_VERSION: ${ASSET_VERSION:-1}
     container_name: tekateki
     restart: unless-stopped
     network_mode: host
     environment:
       - TZ=Asia/Jakarta
       - PORT=3120
+      - GA_MEASUREMENT_ID=${GA_MEASUREMENT_ID:-}
     volumes:
       - tekateki-data:/app/data
     healthcheck:

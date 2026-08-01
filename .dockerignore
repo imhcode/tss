@@ -1,0 +1,6 @@
+node_modules
+data/saves.json
+*.log
+.git
+.DS_Store
+scripts/debug_*.js

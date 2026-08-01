@@ -1,0 +1,19 @@
+services:
+  tekateki:
+    build: .
+    container_name: tekateki
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      - TZ=Asia/Jakarta
+      - PORT=3120
+    volumes:
+      - tekateki-data:/app/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3120/api/info"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  tekateki-data:

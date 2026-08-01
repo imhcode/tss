@@ -1,0 +1,8 @@
+{
+  "start": "2026-08-01",
+  "cycle": 400,
+  "size": 11,
+  "bank": 387,
+  "generator": "scripts/make_puzzles.js",
+  "note": "400 pre-solved puzzle generated at build time. Puzzle deterministik per tanggal via dateToIndex() dengan epoch 2026-08-01."
+}

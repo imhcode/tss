@@ -34,31 +34,43 @@
 <main>
   <div id="statusBanner" class="banner hidden" role="status"></div>
 
-  <section class="boardwrap">
-    <div id="board" class="board" aria-label="Papan teka-teki silang"></div>
-  </section>
-
-  <section class="progressrow">
-    <span id="progress" class="progress">0/0 kata</span>
-    <button id="toggleDir" class="ghost small">Arah: Mendatar</button>
-  </section>
-
-  <section class="clues">
-    <div class="tabbar" role="tablist">
-      <button id="tabA" class="tab active" role="tab">Mendatar</button>
-      <button id="tabD" class="tab" role="tab">Menurun</button>
+  <div class="game-layout">
+    <div class="clue-col">
+      <section class="clues">
+        <div class="tabbar" role="tablist">
+          <button id="tabA" class="tab active" role="tab">Mendatar</button>
+          <button id="tabD" class="tab" role="tab">Menurun</button>
+        </div>
+        <div class="clue-group">
+          <h3 class="clue-heading">Mendatar</h3>
+          <div id="clueListA" class="cluelist"></div>
+        </div>
+        <div class="clue-group">
+          <h3 class="clue-heading">Menurun</h3>
+          <div id="clueListD" class="cluelist hidden"></div>
+        </div>
+      </section>
     </div>
-    <div id="clueListA" class="cluelist"></div>
-    <div id="clueListD" class="cluelist hidden"></div>
-  </section>
 
-  <section class="actions">
-    <button id="checkBtn" class="primary">✓&nbsp;Periksa</button>
-    <button id="saveBtn" class="ghost">💾&nbsp;Simpan</button>
-    <button id="loadBtn" class="ghost">📂&nbsp;Muat</button>
-    <button id="clearBtn" class="ghost">🗑&nbsp;Bersih</button>
-    <button id="keyboardToggle" class="ghost small">⌨️&nbsp;Keyboard</button>
-  </section>
+    <div class="board-col">
+      <section class="boardwrap">
+        <div id="board" class="board" aria-label="Papan teka-teki silang"></div>
+      </section>
+
+      <section class="progressrow">
+        <span id="progress" class="progress">0/0 kata</span>
+        <button id="toggleDir" class="ghost small">Arah: Mendatar</button>
+      </section>
+
+      <section class="actions">
+        <button id="checkBtn" class="primary">✓&nbsp;Periksa</button>
+        <button id="saveBtn" class="ghost">💾&nbsp;Simpan</button>
+        <button id="loadBtn" class="ghost">📂&nbsp;Muat</button>
+        <button id="clearBtn" class="ghost">🗑&nbsp;Bersih</button>
+        <button id="keyboardToggle" class="ghost small">⌨️&nbsp;Keyboard</button>
+      </section>
+    </div>
+  </div>
 
   <div id="keyboard" class="keyboard hidden" aria-label="Papan ketik huruf">
     <div id="keyRows" class="keyrows"></div>

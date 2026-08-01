@@ -159,6 +159,8 @@ function refreshCellClasses() {
       if (anyWrong && !anyCorrect) cell.classList.add("wrong");
     }
   }
+  // auto-switch clue tab ke arah aktif (mobile only; desktop shows both)
+  if (w) showClueTab(w.dir);
   // sorot klue aktif
   document.querySelectorAll(".clueitem").forEach((el) => {
     el.classList.toggle("active", !!w && el.dataset.wid === w.id);
@@ -166,7 +168,7 @@ function refreshCellClasses() {
   // gulir klue aktif ke tampilan
   const active = document.querySelector(".clueitem.active");
   if (active && active.scrollIntoView) {
-    active.scrollIntoView({ block: "nearest" });
+    active.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
 }
 
@@ -195,7 +197,7 @@ function selectCell(r, c) {
   updateDirLabel();
   refreshCellClasses();
   paintCell(r, c);
-  showKeyboard();
+  if (!isDesktop()) showKeyboard();
 }
 
 function moveTo(r, c) {
@@ -336,7 +338,7 @@ function renderClues() {
       state.cur = { r: w.r, c: w.c };
       updateDirLabel();
       refreshCellClasses();
-      showKeyboard();
+      if (!isDesktop()) showKeyboard();
     });
     (w.dir === "A" ? listA : listD).appendChild(item);
   }
@@ -352,6 +354,28 @@ function updateProgress() {
 }
 function updateDirLabel() {
   $("toggleDir").textContent = "Arah: " + (state.dir === "A" ? "Mendatar" : "Menurun");
+}
+
+/* ---------- desktop detection ---------- */
+function isDesktop() {
+  return window.matchMedia("(min-width: 768px)").matches;
+}
+
+/* ---------- clue tab switching (mobile only) ---------- */
+function showClueTab(dir) {
+  // On desktop both lists are always visible via CSS, this is a no-op there
+  if (isDesktop()) return;
+  if (dir === "A") {
+    $("tabA").classList.add("active");
+    $("tabD").classList.remove("active");
+    $("clueListA").classList.remove("hidden");
+    $("clueListD").classList.add("hidden");
+  } else {
+    $("tabD").classList.add("active");
+    $("tabA").classList.remove("active");
+    $("clueListD").classList.remove("hidden");
+    $("clueListA").classList.add("hidden");
+  }
 }
 
 /* ---------- periksa ke server ---------- */
@@ -590,18 +614,8 @@ function init() {
     autoSaveLocal();
     hideBanner();
   });
-  $("tabA").addEventListener("click", () => {
-    $("tabA").classList.add("active");
-    $("tabD").classList.remove("active");
-    $("clueListA").classList.remove("hidden");
-    $("clueListD").classList.add("hidden");
-  });
-  $("tabD").addEventListener("click", () => {
-    $("tabD").classList.add("active");
-    $("tabA").classList.remove("active");
-    $("clueListD").classList.remove("hidden");
-    $("clueListA").classList.add("hidden");
-  });
+  $("tabA").addEventListener("click", () => showClueTab("A"));
+  $("tabD").addEventListener("click", () => showClueTab("D"));
   $("modalClose").addEventListener("click", closeModal);
   $("celebrateClose").addEventListener("click", () => $("celebrate").classList.add("hidden"));
 

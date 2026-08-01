@@ -151,6 +151,21 @@ body.no-keyboard { padding-bottom: 20px; }
   font-weight: 600;
 }
 
+/* ---------- Game Layout ---------- */
+.game-layout {
+  display: flex;
+  flex-direction: column;
+}
+.board-col {
+  display: flex;
+  flex-direction: column;
+  order: 1;
+}
+.clue-col {
+  display: block;
+  order: 2;
+}
+
 /* ---------- Board ---------- */
 .boardwrap {
   display: flex;
@@ -221,6 +236,10 @@ body.no-keyboard { padding-bottom: 20px; }
 
 /* ---------- Clues ---------- */
 .clues { padding: 8px 16px 4px; }
+.clue-group { margin-bottom: 12px; }
+.clue-heading {
+  display: none; /* hidden on mobile, shown on desktop */
+}
 .tabbar {
   display: flex;
   gap: 0;
@@ -434,9 +453,51 @@ body.no-keyboard { padding-bottom: 20px; }
   .board { width: min(66vw, 460px); }
   .cell { font-size: 24px; }
   .cell .cnum { font-size: 9.5px; }
-  .cluelist { max-height: 220px; }
   .masthead { padding: 16px 28px 12px; }
   .brand h1 { font-size: 20px; }
-  main { max-width: 720px; margin: 0 auto; width: 100%; }
+  main { max-width: 1000px; margin: 0 auto; width: 100%; padding: 0 20px; }
   .key { font-size: 17px; }
+
+  /* Two-column layout: clues LEFT, board RIGHT */
+  .game-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+  .board-col {
+    order: 2;
+    min-width: 0;
+  }
+  .clue-col {
+    order: 1;
+    min-width: 0;
+  }
+  .clues {
+    padding: 0;
+  }
+
+  /* Show both clue lists simultaneously on desktop, hide tabbar */
+  .tabbar {
+    display: none;
+  }
+  .clue-heading {
+    display: block;
+    font-family: var(--font);
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+  #clueListA.hidden,
+  #clueListD.hidden {
+    display: grid !important;
+  }
+  .cluelist {
+    max-height: 280px;
+  }
 }
